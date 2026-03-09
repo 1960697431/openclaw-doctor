@@ -171,6 +171,11 @@ actor ChannelManager {
 
     /// Send a message through a specific channel. Returns true on success.
     func send(message: String, via channelId: String) async -> Bool {
+        // Ensure channels are detected before sending (re-detect if config is missing)
+        if channels.isEmpty || (channelId == "bluebubbles" && bbConfig == nil) || (channelId == "feishu" && feishuCfg == nil) {
+            detectChannels()
+        }
+        
         switch channelId {
         case "bluebubbles": return await sendViaBlueBubbles(message)
         case "feishu":      return await sendViaFeishu(message)
@@ -206,7 +211,7 @@ actor ChannelManager {
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.timeoutInterval = 15
+        req.timeoutInterval = 30
 
         let tempGuid = "temp-" + UUID().uuidString
         let body: [String: Any] = [
@@ -254,7 +259,7 @@ actor ChannelManager {
         req.httpMethod = "POST"
         req.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type")
         req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        req.timeoutInterval = 15
+        req.timeoutInterval = 30
 
         // Escape message for JSON string inside JSON
         let escapedMsg = message

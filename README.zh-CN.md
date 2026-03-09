@@ -217,6 +217,14 @@ Sources/OpenClawDoctor/
 - **无遥测** — 应用不会向任何服务器发送数据
 - **无外部网络请求** — 仅与你自己配置的服务通信（BlueBubbles 服务器、飞书 API、本地 Gateway）
 
+## 更新日志
+
+### v1.0.1 (2026-03-10)
+
+- **修复**: Gateway 重启通知现在能跨 Doctor 重启正常工作（PID 状态持久化到 `~/.openclaw/doctor-state/`）
+- **修复**: 通道配置检测现在在发送前执行，避免 "no config" 错误
+- **优化**: HTTP 超时从 15 秒增加到 30 秒，适配较慢的 BlueBubbles 服务器
+
 ## 许可证
 
 MIT — 详见 [LICENSE](LICENSE)

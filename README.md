@@ -195,6 +195,14 @@ Sources/OpenClawDoctor/
 - **No telemetry** — the app never phones home
 - **No network calls** except to your own services (BlueBubbles server, Feishu API, localhost gateway)
 
+## Changelog
+
+### v1.0.1 (2026-03-10)
+
+- **Fix**: Gateway restart notifications now work reliably across Doctor restarts (PID state persisted to `~/.openclaw/doctor-state/`)
+- **Fix**: Channel config detection now happens before sending, preventing "no config" errors
+- **Improve**: Increased HTTP timeout from 15s to 30s for slower BlueBubbles servers
+
 ## License
 
 MIT — see [LICENSE](LICENSE)

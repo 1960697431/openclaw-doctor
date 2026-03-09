@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 
 APP_NAME="OpenClaw Doctor"
 BUNDLE_DIR="dist/${APP_NAME}.app"
-DMG_NAME="dist/OpenClawDoctor-1.0.0.dmg"
+DMG_NAME="dist/OpenClawDoctor-1.0.1.dmg"
 BINARY=".build/release/OpenClawDoctor"
 RESOURCES_SRC="Sources/OpenClawDoctor/Resources"
 

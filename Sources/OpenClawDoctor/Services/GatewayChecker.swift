@@ -23,8 +23,38 @@ actor GatewayChecker {
 
     private let configPath = NSHomeDirectory() + "/.openclaw/openclaw.json"
     private let binaryPaths = ["/opt/homebrew/bin/openclaw", "/usr/local/bin/openclaw"]
+    
+    /// Path for persisting lastKnownPID across Doctor restarts
+    private let statePath = NSHomeDirectory() + "/.openclaw/doctor-state/gateway-pid.json"
 
-    private init() {}
+    private init() {
+        // Load persisted PID synchronously at init (nonisolated context)
+        if let data = FileManager.default.contents(atPath: statePath),
+           let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           let pid = json["lastKnownPID"] as? Int32 {
+            lastKnownPID = pid
+        }
+    }
+    
+    // MARK: - State Persistence
+    
+    /// Log restored PID (call from actor context after init)
+    private func logRestoredPID() {
+        if let pid = lastKnownPID {
+            DoctorLogger.shared.log("GatewayChecker: restored lastKnownPID=\(pid) from disk")
+        }
+    }
+    
+    /// Persist lastKnownPID to disk so it survives Doctor restarts
+    private func persistState() {
+        guard let pid = lastKnownPID else { return }
+        let dir = (statePath as NSString).deletingLastPathComponent
+        try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        let json: [String: Any] = ["lastKnownPID": pid, "savedAt": ISO8601DateFormatter().string(from: Date())]
+        if let data = try? JSONSerialization.data(withJSONObject: json) {
+            try? data.write(to: URL(fileURLWithPath: statePath))
+        }
+    }
 
     /// Perform a health check and return updated status
     func check() async -> (GatewayStatus, HealthEvent?) {
@@ -86,6 +116,7 @@ actor GatewayChecker {
             }
         
             lastKnownPID = newPID
+            persistState()  // Save PID to disk for restart detection
             lastHealthyDate = Date()
             consecutiveFailures = 0
             gracePeriodActive = false
