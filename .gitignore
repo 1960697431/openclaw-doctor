@@ -1,0 +1,12 @@
+# Build artifacts
+.build/
+dist/
+
+# macOS
+.DS_Store
+*.xcodeproj
+*.xcworkspace
+xcuserdata/
+
+# User-specific config (contains phone number etc.)
+doctor-config.json
