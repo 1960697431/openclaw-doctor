@@ -199,14 +199,22 @@ actor ChannelManager {
         }
 
         let chatGuid = "iMessage;-;\(phone)"
-        guard let url = URL(string: "\(cfg.serverUrl)/api/v1/message/text?password=\(cfg.password)") else { return false }
+        // URL-encode the password (may contain special chars like '=')
+        let encodedPwd = cfg.password.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? cfg.password
+        guard let url = URL(string: "\(cfg.serverUrl)/api/v1/message/text?password=\(encodedPwd)") else { return false }
 
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.timeoutInterval = 15
 
-        let body: [String: Any] = ["chatGuid": chatGuid, "message": message, "method": "apple-script"]
+        let tempGuid = "temp-" + UUID().uuidString
+        let body: [String: Any] = [
+            "chatGuid": chatGuid,
+            "message": message,
+            "method": "apple-script",
+            "tempGuid": tempGuid
+        ]
         guard let bodyData = try? JSONSerialization.data(withJSONObject: body) else { return false }
         req.httpBody = bodyData
 
